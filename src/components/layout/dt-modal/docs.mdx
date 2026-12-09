@@ -1,0 +1,40 @@
+import {
+  Title, Subtitle, Description, Primary, Controls, Stories, Meta, Story, Canvas, Markdown
+} from '@storybook/blocks';
+import * as ComponentStories from './dt-modal.stories.js';
+
+
+<Meta name="Docs" of={ComponentStories} />
+
+<Title />
+<Subtitle />
+
+## Overview
+<Description />
+<Primary />
+
+## Parameters
+<Controls />
+
+## Usage
+
+### Footer buttons
+
+A confirmation dialog with a close button and a primary action in the `submit-button` slot:
+
+```html
+<dt-modal title="Delete Record" closeButton hideButton>
+  <div slot="content">Are you sure?</div>
+  <button slot="submit-button" type="button">Delete</button>
+</dt-modal>
+```
+
+### Opening and closing from outside
+
+The modal listens for `open` and `close` events dispatched on itself, so it can be controlled
+from other code (typically with `hideButton` set):
+
+```js
+document.querySelector('dt-modal').dispatchEvent(new Event('open'));
+document.querySelector('dt-modal').dispatchEvent(new Event('close'));
+```
