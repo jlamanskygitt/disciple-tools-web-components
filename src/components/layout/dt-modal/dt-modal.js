@@ -4,6 +4,47 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import DtBase from '../../dt-base.js';
 
+/**
+ * Modal dialog with an optional opener button, header, and footer.
+ *
+ * The footer (divider and padding) is only shown when `closeButton` is set
+ * or the `submit-button` or `footer-content` slot has content.
+ *
+ * @slot content - Body of the modal
+ * @slot close-button - Label of the footer close button. Defaults to "Close".
+ * @slot submit-button - Primary action button, shown after the close button
+ * @slot footer-content - Other footer content, placed opposite the buttons
+ *
+ * @fires close - When the user closes the modal. `detail.action` is `'button'` for the footer close button, or `'cancel'` for the header X, Escape key, or a backdrop click.
+ *
+ * @csspart opener - Button that opens the modal
+ * @csspart dialog - The `<dialog>` element
+ * @csspart header - Header row containing the title and X button
+ * @csspart header-title - Title heading
+ * @csspart header-close - X button in the header
+ * @csspart body - Scrollable container around the `content` slot
+ * @csspart footer - Footer row containing `footer-buttons` and the `footer-content` slot
+ * @csspart footer-buttons - Container for the close button and `submit-button` slot
+ * @csspart footer-close - Close button in the footer
+ *
+ * @cssprop --dt-modal-background-color - Modal background. Default: `#fff`
+ * @cssprop --dt-modal-color - Modal text color. Default: `#000`
+ * @cssprop --dt-modal-padding - Padding inside the dialog. Default: `0em`
+ * @cssprop --dt-modal-backdrop-color - Backdrop behind the modal. Default: `rgba(0, 0, 0, 0.25)`
+ * @cssprop --dt-modal-animation - Backdrop animation. Default: `fade-in 0.75s`
+ * @cssprop --dt-modal-button-color - Base button text color. Default: `#fff`
+ * @cssprop --dt-modal-button-background - Base button background. Default: `#3f729b`
+ * @cssprop --dt-modal-button-opener-color - Opener button text color
+ * @cssprop --dt-modal-button-opener-background - Opener button background
+ * @cssprop --dt-modal-close-button-color - Close button text color
+ * @cssprop --dt-modal-close-button-background - Close button background. Default: `transparent`
+ * @cssprop --dt-modal-close-button-border-color - Close button border color
+ * @cssprop --dt-modal-close-button-hover-color - Close button hover text color
+ * @cssprop --dt-modal-close-button-hover-background - Close button hover background. Default: `#38668c`
+ * @cssprop --dt-modal-submit-button-color - Submit button text color
+ * @cssprop --dt-modal-submit-button-background - Submit button background
+ * @cssprop --dt-modal-submit-button-hover-background - Submit button hover background. Default: `#38668c`
+ */
 export class DtModal extends DtBase {
   static get styles() {
     return css`
@@ -156,19 +197,16 @@ export class DtModal extends DtBase {
         border-top: 1px solid #ccc;
       }
 
+      /* !important so ::part(footer) display overrides can't un-collapse it */
+      footer.empty {
+        display: none !important;
+      }
+
       footer.footer-button{
       justify-content: flex-start;
 
       }
 
-      .help-more h5 {
-        font-size: 0.75rem;
-        display: block;
-      }
-      .help-more .button {
-        font-size: 0.75rem;
-        display: block;
-      }
       .help-icon {
         -webkit-filter: invert(69%) sepia(1%) saturate(0) hue-rotate(239deg) brightness(94%) contrast(86%);
         filter: invert(69%) sepia(1%) saturate(0) hue-rotate(239deg) brightness(94%) contrast(86%);
@@ -207,12 +245,30 @@ export class DtModal extends DtBase {
       :host .footer-button ::slotted(.button) {
         min-height: 2.25rem;
       }
-      .footer-button .button.small {
-        border-color: #3f729b;
+      /* Close button: outlined */
+      .footer-button .button.close-button {
+        color: var(--dt-modal-close-button-color, var(--dt-modal-button-background, #3f729b));
+        background: var(--dt-modal-close-button-background, transparent);
+        border-color: var(--dt-modal-close-button-border-color, var(--dt-modal-button-background, #3f729b));
       }
-      .footer-button .button.small:hover {
-        color: #ffffff !important;
-        background-color: #38668c !important;
+      .footer-button .button.close-button:hover {
+        color: var(--dt-modal-close-button-hover-color, var(--dt-modal-button-color, #fff));
+        background: var(--dt-modal-close-button-hover-background, #38668c);
+        border-color: var(--dt-modal-close-button-hover-background, #38668c);
+      }
+      /* Submit button: filled with primary color */
+      .footer-button ::slotted([slot="submit-button"]) {
+        color: var(--dt-modal-submit-button-color, var(--dt-modal-button-color, #fff));
+        background: var(--dt-modal-submit-button-background, var(--dt-modal-button-background, #3f729b));
+        font-size: 1rem;
+        border: 0.1em solid var(--dt-modal-submit-button-background, var(--dt-modal-button-background, #3f729b));
+        border-radius: 0.25em;
+        padding: 0.25rem 0.5rem;
+        cursor: pointer;
+      }
+      .footer-button ::slotted([slot="submit-button"]:hover) {
+        background: var(--dt-modal-submit-button-hover-background, #38668c);
+        border-color: var(--dt-modal-submit-button-hover-background, #38668c);
       }
       @media screen and (min-width: 40em) {
           .dt-modal.dt-modal--full-width{
@@ -230,29 +286,68 @@ export class DtModal extends DtBase {
 
   static get properties() {
     return {
+      /** Title shown in the header. Underscores are replaced with spaces and the first letter is capitalized. */
       title: { type: String },
-      context: { type: String },
-      isHelp: { type: Boolean },
+      /** Whether the modal is open. Set on load to open the modal immediately. */
       isOpen: { type: Boolean },
+      /** Hide the header (title and X button) */
       hideHeader: { type: Boolean },
+      /** Hide the button that opens the modal. Use when opening the modal from elsewhere via an `open` event. */
       hideButton: { type: Boolean },
+      /** Classes to add to the opener button, as a `classMap` object: `{ alert: true }` */
       buttonClass: { type: Object },
+      /** Inline styles to add to the opener button, as a `styleMap` object: `{ padding: '1rem' }` */
       buttonStyle: { type: Object },
+      /** Classes to add to the `<dialog>`, as a `classMap` object. e.g. `{ 'header-blue-bg': true }` */
       headerClass: { type: Object },
-      imageSrc: {type: String},
-      imageStyle: {type:Object},
-      tileLabel: {type:String},
-      buttonLabel:{type: String},
-      dropdownListImg: {type: String},
-      submitButton: {type:Boolean},
-      closeButton: {type:Boolean},
-      bottom: {type:Boolean},
+      /** URL of an icon shown in the opener button */
+      imageSrc: { type: String },
+      /** Inline styles for the opener button icon, as a `styleMap` object */
+      imageStyle: { type: Object },
+      /** Text label of the opener button */
+      buttonLabel: { type: String },
+      /** URL of a small (15px) image shown at the start of the opener button */
+      dropdownListImg: { type: String },
+      /** Show a close button in the footer. Its label can be changed with the `close-button` slot. */
+      closeButton: { type: Boolean },
+      /** Anchor the modal to the bottom of the viewport, sliding up when opened */
+      bottom: { type: Boolean },
+      /** @private Which footer slots currently have content, keyed by slot name */
+      _filledFooterSlots: { type: Object, state: true, attribute: false },
     };
+  }
+
+  /**
+   * Track which footer slots have content so the footer can collapse
+   * (no divider or padding) when there is nothing to show in it.
+   */
+  _onFooterSlotChange(e) {
+    const slot = e.target;
+    const hasContent = slot
+      .assignedNodes({ flatten: true })
+      .some(
+        node =>
+          node.nodeType === Node.ELEMENT_NODE ||
+          node.textContent.trim() !== '',
+      );
+    this._filledFooterSlots = {
+      ...this._filledFooterSlots,
+      [slot.name]: hasContent,
+    };
+  }
+
+  /** @private */
+  get _hasFooterContent() {
+    return (
+      this.closeButton ||
+      Object.values(this._filledFooterSlots).some(Boolean)
+    );
   }
 
   constructor() {
     super();
-    this.context = 'default';
+    /** @private */
+    this._filledFooterSlots = {};
     this.addEventListener('open', () => this._openModal());
     this.addEventListener('close', () => this._closeModal());
   }
@@ -262,8 +357,8 @@ export class DtModal extends DtBase {
  this.shadowRoot.querySelector('dialog').showModal();
  document.querySelector('body').style.overflow = "hidden"
   }
-  // to format title coming from backend
 
+  /** @private Format a title coming from the backend for display */
   get formattedTitle() {
     if (!this.title) return '';
     const formattedTitle = this.title.replace(/_/g, ' ');
@@ -273,9 +368,9 @@ export class DtModal extends DtBase {
   _dialogHeader(svg) {
     if (!this.hideHeader) {
       return html`
-      <header>
-            <h1 id="modal-field-title" class="modal-header">${this.formattedTitle}</h1>
-            <button @click="${this._cancelModal}" class="toggle">${svg}</button>
+      <header part="header">
+            <h1 id="modal-field-title" class="modal-header" part="header-title">${this.formattedTitle}</h1>
+            <button @click="${this._cancelModal}" class="toggle" part="header-close">${svg}</button>
           </header>
       `;
     }
@@ -326,23 +421,6 @@ export class DtModal extends DtBase {
     }
   }
 
-  _helpMore() {
-    return this.isHelp
-      ? html`
-          <div class="help-more">
-            <h5>${msg('Need more help?')}</h5>
-            <a
-              class="button small"
-              id="docslink"
-              href="https://disciple.tools/user-docs"
-              target="_blank"
-              >${msg('Read the documentation')}</a
-            >
-          </div>
-        `
-      : null;
-  }
-
   firstUpdated() {
     if (this.isOpen) {
       this._openModal();
@@ -353,6 +431,7 @@ export class DtModal extends DtBase {
     this._triggerClose('button');
   }
 
+  /** @private */
   get classes() {
     const classes = {
       ...this.headerClass,
@@ -381,19 +460,21 @@ export class DtModal extends DtBase {
       <dialog
         id=""
         class="dt-modal dt-modal--width ${classMap(this.classes)}"
+        part="dialog"
         @click=${this._dialogClick}
         @keypress=${this._dialogKeypress}
       >
         <form method="dialog" class=${this.hideHeader ? "no-header" : ""}>
       ${this._dialogHeader(svg)}
-          <article>
+          <article part="body">
             <slot name="content"></slot>
           </article>
-          <footer>
-          <div class=footer-button>
+          <footer class=${this._hasFooterContent ? '' : 'empty'} part="footer">
+          <div class="footer-button" part="footer-buttons">
           ${this.closeButton ? html`
             <button
-              class="button small"
+              class="button small close-button"
+              part="footer-close"
               data-close=""
               aria-label="Close reveal"
               type="button"
@@ -403,12 +484,12 @@ export class DtModal extends DtBase {
               </button>
 
             `:''}
-              ${this.submitButton ? html`
-                <slot name="submit-button"></span>
-
-                `:''}
-              </div>
-            ${this._helpMore()}
+            <slot
+              name="submit-button"
+              @slotchange=${this._onFooterSlotChange}
+            ></slot>
+          </div>
+          <slot name="footer-content" @slotchange=${this._onFooterSlotChange}></slot>
           </footer>
         </form>
       </dialog>
@@ -417,6 +498,7 @@ export class DtModal extends DtBase {
         ? html`
       <button
         class="button small opener ${classMap(this.buttonClass || {})}"
+        part="opener"
         data-open=""
         aria-label="Open reveal"
         type="button"

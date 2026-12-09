@@ -72,17 +72,29 @@ const defaultContent = html`<h2>
     tincidunt vitae semper quis. Ultrices eros in cursus turpis.
   </p>`;
 
+const helpFooter = html`<div style="font-size: 0.75rem">
+  <h5 style="margin: 0">Need more help?</h5>
+  <a
+    class="button small"
+    href="https://disciple.tools/user-docs"
+    target="_blank"
+    >Read the documentation</a
+  >
+</div>`;
+
 export default {
   title: 'Components/Layout/Modal',
   component: 'dt-modal',
   argTypes: {
     title: { control: 'text' },
-    context: { control: 'text' },
-    isHelp: { control: 'boolean' },
     isOpen: { control: 'boolean' },
     hideHeader: { control: 'boolean' },
     hideButton: { control: 'boolean' },
     closeButton: { control: 'boolean' },
+    submitButtonLabel: {
+      control: 'text',
+      description: 'Story only: renders a button in the `submit-button` slot',
+    },
     bottom: { control: 'boolean' },
     buttonLabel: { control: 'text' },
     buttonClass: { control: 'object' },
@@ -91,19 +103,23 @@ export default {
     imageSrc: { control: 'text' },
     imageStyle: { control: 'object' },
     slot: { control: false },
+    footerSlot: {
+      control: false,
+      description: 'Story only: content rendered in the `footer-content` slot',
+    },
   },
   args: {
     onClose: action('on-close'),
+    onSubmit: action('on-submit'),
   },
   render: args => {
     const {
       title = 'Modal Title',
-      context = 'default',
-      isHelp = false,
       isOpen = false,
       hideHeader = false,
       hideButton = false,
       closeButton = false,
+      submitButtonLabel,
       bottom = false,
       buttonLabel = 'Open Modal',
       buttonClass,
@@ -112,13 +128,13 @@ export default {
       imageSrc,
       imageStyle,
       slot = defaultContent,
+      footerSlot,
       onClose,
+      onSubmit,
     } = args;
     return html`
       <dt-modal
         title=${ifDefined(title)}
-        context=${ifDefined(context)}
-        ?isHelp=${isHelp}
         ?isOpen=${isOpen}
         ?hideHeader=${hideHeader}
         ?hideButton=${hideButton}
@@ -133,6 +149,19 @@ export default {
         @close=${onClose}
       >
         <span slot="content">${slot}</span>
+        ${submitButtonLabel
+          ? html`<button
+              slot="submit-button"
+              class="button small"
+              type="button"
+              @click=${onSubmit}
+            >
+              ${submitButtonLabel}
+            </button>`
+          : null}
+        ${footerSlot
+          ? html`<div slot="footer-content">${footerSlot}</div>`
+          : null}
       </dt-modal>
     `;
   },
@@ -141,21 +170,19 @@ export default {
 export const Default = {
   args: {
     title: 'Modal Title',
-    isHelp: false,
   },
 };
 
 export const HelpModal = {
   args: {
     title: 'Help Modal Title',
-    isHelp: true,
+    footerSlot: helpFooter,
   },
 };
 
 export const HiddenHeaderModal = {
   args: {
     title: 'Hidden Header Modal Title',
-    isHelp: true,
     isOpen: true,
     hideHeader: true,
   },
@@ -164,8 +191,66 @@ export const HiddenHeaderModal = {
 export const OpenedModal = {
   args: {
     title: 'Open on Load Modal',
-    isHelp: true,
     isOpen: true,
+  },
+};
+
+export const FooterNoButtons = {
+  args: {
+    title: 'No Footer Buttons',
+    isOpen: true,
+  },
+};
+
+export const FooterCloseButton = {
+  args: {
+    title: 'Close Button',
+    isOpen: true,
+    closeButton: true,
+  },
+};
+
+export const FooterSubmitButton = {
+  args: {
+    title: 'Submit Button',
+    isOpen: true,
+    submitButtonLabel: 'Submit',
+  },
+};
+
+export const FooterCloseAndSubmitButtons = {
+  args: {
+    title: 'Close and Submit Buttons',
+    isOpen: true,
+    closeButton: true,
+    submitButtonLabel: 'Submit',
+  },
+};
+
+/**
+ * Example of customizing the footer from outside the component using CSS
+ * shadow parts: the footer stays pinned to the bottom while the body
+ * scrolls, and the buttons are moved to the end of the row.
+ */
+export const StickyFooterWithParts = {
+  decorators: [
+    story =>
+      html`<style>
+          dt-modal::part(footer) {
+            position: sticky;
+            bottom: 0;
+            background: var(--dt-modal-background-color, #fff);
+            flex-direction: row-reverse;
+          }
+        </style>
+        ${story()}`,
+  ],
+  args: {
+    title: 'Sticky Footer',
+    isOpen: true,
+    closeButton: true,
+    submitButtonLabel: 'Submit',
+    footerSlot: html`<em>Footer note</em>`,
   },
 };
 
@@ -210,7 +295,6 @@ export const DuplicateDetected = {
     },
     imageStyle: { filter: 'hue-rotate(0deg)' },
     imageSrc: '/triangle-exclamation-solid.svg',
-    isHelp: false,
     isOpen: false,
     slot: html`<p>
       A duplicate record has been detected. Please review the data and try
@@ -239,7 +323,7 @@ export const LocalizeRTL = {
         <li>نتيجة لظروف ما قد تكمن السعاده فيما نتحمله م</li>
         <li>الألم الذي ربما تنجم عنه بعض ا.</li>
       </ul> `,
-    isHelp: true,
+    footerSlot: helpFooter,
     isOpen: true,
   },
 };
