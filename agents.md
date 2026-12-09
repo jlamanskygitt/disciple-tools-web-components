@@ -52,7 +52,7 @@ npm run localize:build      # Build localized JS templates from XLIFF
 ## Development Workflow
 
 ### Creating or Updating Components
-1. **Standards**: Strictly follow the [Standards.md](./Standards.md) file for component structure and implementation details.
+1. **Standards**: Strictly follow the guidelines in this file (Code Style, CSS Preferences, Writing Stories, Component Documentation) for component structure and implementation details.
 2. **Base Classes**: 
    - Most form components should extend `DtFormBase` (from `src/components/form/dt-form-base.js`).
    - Generic components should extend `DtBase` (from `src/components/dt-base.js`).
@@ -71,7 +71,7 @@ npm run localize:build      # Build localized JS templates from XLIFF
   - Components: `dt-component-name` (custom element tag), `DtComponentName` (class name).
   - Files: `dt-component-name.js`.
 - **Properties**: Use camelCase for properties in JS and kebab-case for attributes in HTML.
-- **Documentation**: Use JSDoc for properties and methods.
+- **Documentation**: Use JSDoc for properties and methods, and the class-level tags described in [Component Documentation](#component-documentation).
 - Don't add JavaScript when CSS or HTML can solve the problem
 - Keep markup clean and readable
 
@@ -181,22 +181,33 @@ export const EnteredValue = {
     - Used to ensure RTL styles are applied correctly
   
 ### Component Documentation
-- Use MDX to write component documentation.
-- Use the `docs.mdx` file to document all component features and tech specs
+
+#### JSDoc (source of truth for the component API)
+- Document the component's API with JSDoc in the component file. The Custom Elements Manifest analyzer (`npm run analyze`) reads it into `custom-elements.json`, and Storybook's `<Controls />` block renders it as tables in the docs page (Attributes, Properties, Events, Slots, CSS Shadow Parts, CSS Custom Properties).
+- Add a class-level JSDoc comment with a short description and these tags:
+  - `@slot name - Description` for every named slot (use `@slot - Description` for the default slot)
+  - `@fires event-name - Description` for every event the component dispatches, including the shape of `detail`
+  - `@csspart name - Description` for every `part` attribute in the render function
+  - `@cssprop --property-name - Description. Default: value` for every component-specific CSS custom property
+- Add a `/** ... */` comment above each property in `static get properties()` describing what it does.
+- Internal reactive state should use `state: true, attribute: false` so it isn't exposed as an attribute.
+- Mark internal state, getters, and methods with a `@private` (or `@protected`) JSDoc tag. `.storybook/preview.js` filters these out of the manifest so only the public API appears in the docs tables.
+- **Avoid naming conflicts.** Don't use the same name for more than one of: an attribute/property, a slot, a CSS part, a CSS custom property, or an event. Storybook merges all of them into one set of args keyed by name, so a duplicate name silently drops one of the entries from the docs (e.g. a `footer` slot and a `footer` part means the slot is missing from the Slots table). Prefix parts by the area they belong to instead (`header-title`, `footer-close`).
+- See `src/components/layout/dt-modal/dt-modal.js` for an example.
+
+#### docs.mdx
+- Use the `docs.mdx` file for the overview, `<Controls />`, and usage examples.
+- Don't add hand-written sections for slots, events, CSS parts, or CSS custom properties. `<Controls />` already renders them from the JSDoc tags, and duplicate tables drift out of date. Put details like an event's `detail` payload in the `@fires` description instead.
+  - This depends on the names being unique (see naming conflicts above). If an entry is missing from the `<Controls />` tables, check for a name conflict and rename rather than adding a hand-written table.
 - Add sections for:
   - Parameters
     - `<Controls />`
-  - Slots
-    - If there are no custom slots in the component, link to slots from the base class
-  - Events
-    - Subheadings for each event type
-    - Add a description of the event details sent with the event
-  - CSS Custom Properties
-    - Link to inherited CSS variables from the base class
-    - List all custom CSS variables defined in the component along with their default values
-  - Parts
-    - List all part names used in the component and a description of their purpose
-- See `src/components/form/dt-text/docs.mdx` for an example.
+  - Inheritance (if applicable)
+    - Link to slots and CSS custom properties inherited from the base class (e.g. [DtFormBase](?path=/docs/architecture-base-classes--docs#slots)), since those aren't documented with JSDoc tags yet.
+  - Usage
+    - Short HTML/JS examples for non-obvious features (e.g. slot combinations, controlling the component with events)
+- General guidance that applies to all components, such as how to use `::part()`, belongs in the architecture docs (`src/docs/architecture/`) instead of each component's docs.
+- See `src/components/layout/dt-modal/docs.mdx` for an example.
 
 ## Testing Strategy
 - Use `@open-wc/testing` for fixture-based testing.

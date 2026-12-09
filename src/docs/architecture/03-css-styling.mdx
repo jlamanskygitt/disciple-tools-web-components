@@ -6,7 +6,8 @@ import { Meta, Controls } from '@storybook/blocks';
 
 The way that HTML custom elements and the shadow DOM work, you can't style the components through
 normal stylesheets included on your page. The styles are scoped within the component and
-the only CSS from outside that can pass through is CSS variables and custom properties.
+the only ways to style it from outside are CSS custom properties (variables) and
+[CSS shadow parts](#css-shadow-parts).
 
 You can see [Lit's documentation](https://lit.dev/docs/components/styles/#theming) about the process for more information.
 
@@ -37,3 +38,33 @@ At each level, you can adjust:
 
 Each component also has a specific set of properties that you can adjust. See the documentation
 for the [components](?path=/story/components-all--components) to see which properties are available.
+
+## CSS Shadow Parts
+
+When a CSS custom property doesn't exist for what you need to change, components expose key
+internal elements as [shadow parts](https://developer.mozilla.org/en-US/docs/Web/CSS/::part).
+Any CSS property can be set on a part from a normal stylesheet using the `::part()` selector.
+
+The parts available for each component are listed in the **CSS Shadow Parts** section of its
+documentation page.
+
+For example, `dt-modal` exposes a `footer` part. To pin the footer to the bottom of the modal
+while the body scrolls, and move the buttons to the end of the row:
+
+```css
+dt-modal::part(footer) {
+  position: sticky;
+  bottom: 0;
+  background: var(--dt-modal-background-color, #fff);
+  flex-direction: row-reverse;
+}
+```
+
+A few things to keep in mind:
+- `::part()` only matches elements in the component's own shadow DOM, not elements nested
+  inside another component within it.
+- You can't select children or descendants of a part (`::part(footer) button` won't work).
+  Style each part directly.
+- Pseudo-classes work on parts: `dt-modal::part(footer-close):hover`.
+- Prefer CSS custom properties when one exists for what you want to change. They are part of
+  the theming system and will stay consistent as component internals change.

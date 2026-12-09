@@ -71,12 +71,12 @@ npm run format
 ```
 
 ### Component Standards
-The [Standards](./Standards.md) file contains a description of the implementation details that are expected for components.
+The [agents.md](./agents.md) file contains a description of the implementation details that are expected for components.
 
 They are written so that you can provide them to an AI coding agent and have it update the component for you:
 
 ```
-Use the Standards.md file to make sure everything in src/components/form/dt-my-component is up to date
+Use the agents.md file to make sure everything in src/components/form/dt-my-component is up to date
 ```
 
 ## Automated Testing

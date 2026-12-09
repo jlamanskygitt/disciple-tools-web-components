@@ -175,7 +175,7 @@ Each component follows this structure (see `src/components/form/dt-text/`):
 ## Standards & Development Guidelines
 
 ### Component Standards
-- Follow patterns in **`Standards.md`** file
+- Follow patterns in **`agents.md`** file
 - Use **`DtFormBase`** for form components
 - Include proper accessibility attributes
 - Add localization support with `msg()` function
