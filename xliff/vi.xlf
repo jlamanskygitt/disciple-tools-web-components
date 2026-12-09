@@ -18,14 +18,6 @@
         <source>Add</source>
         <target>Bổ sung</target>
       </trans-unit>
-      <trans-unit id="sbf1ca928ec1deb62">
-        <source>Need more help?</source>
-        <target>Bạn cần trợ giúp thêm?</target>
-      </trans-unit>
-      <trans-unit id="s226be12a5b1a27e8">
-        <source>Read the documentation</source>
-        <target>Đọc tài liệu</target>
-      </trans-unit>
       <trans-unit id="s5e8250fb85d64c23">
         <source>Close</source>
         <target>Đóng</target>
@@ -42,37 +34,6 @@
         <source>Use</source>
         <target>Sử dụng</target>
       </trans-unit>
-      <trans-unit id="sd1a8dc951b2b6a98">
-        <source>Choose which fields to display as columns in the list</source>
-        <target>Chọn các trường để hiển thị dưới dạng cột trong danh sách</target>
-      </trans-unit>
-      <trans-unit id="scb9a1ff437efbd2a" xml:space="preserve">
-        <source>Select all the <x id="0" equiv-text="${this.postType}"/> you want to update from the list, and update them below</source>
-        <target state="translated">Chọn toàn bộ <x id="0" equiv-text="${this.postType}"/> nếu bạn muốn cập nhật từ danh sách, cập nhật ở phía dưới</target>
-      </trans-unit>
-      <trans-unit id="sac83d7f9358b43db" xml:space="preserve">
-        <source><x id="0" equiv-text="${this.postTypeLabel ? this.postTypeLabel : this.postType}"/> List</source>
-        <target state="translated"><x id="0" equiv-text="${this.postTypeLabel ? this.postTypeLabel : this.postType}"/> Danh sách</target>
-      </trans-unit>
-      <trans-unit id="s41cb4006238ebd3b">
-        <source>Bulk Edit</source>
-        <target>Chỉnh sửa Hàng loạt</target>
-      </trans-unit>
-      <trans-unit id="s36cb242ac90353bc">
-        <source>Fields</source>
-        <target>Trường</target>
-      </trans-unit>
-      <trans-unit id="s9d51bfd93b5dbeca" xml:space="preserve">
-        <source>Show Archived</source>
-        <target state="translated">Hiển thị đã lưu trữ</target>
-      </trans-unit>
-      <trans-unit id="sb59d68ed12d46377" xml:space="preserve">
-        <source>Loading</source>
-        <target state="translated">Đang tải</target>
-      </trans-unit>
-<trans-unit id="se32ddb0a9cd4181d">
-  <source>Showing <x id="0" equiv-text="${this.total}"/> of <x id="1" equiv-text="${this.total}"/></source>
-</trans-unit>
     </body>
   </file>
 </xliff>

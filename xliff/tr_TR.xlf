@@ -18,14 +18,6 @@
         <source>Add</source>
         <target>Ekle</target>
       </trans-unit>
-      <trans-unit id="sbf1ca928ec1deb62">
-        <source>Need more help?</source>
-        <target>Daha fazla yardıma ihtiyacınız var mı?</target>
-      </trans-unit>
-      <trans-unit id="s226be12a5b1a27e8">
-        <source>Read the documentation</source>
-        <target>Belgeleri oku</target>
-      </trans-unit>
       <trans-unit id="s5e8250fb85d64c23">
         <source>Close</source>
         <target>Kapat</target>
@@ -42,37 +34,6 @@
         <source>Use</source>
         <target>Kullan</target>
       </trans-unit>
-      <trans-unit id="sd1a8dc951b2b6a98">
-        <source>Choose which fields to display as columns in the list</source>
-        <target>Listede Hangi Alanların Sütun Olarak Görüntüleneceğini Seçin</target>
-      </trans-unit>
-      <trans-unit id="scb9a1ff437efbd2a">
-        <source>Select all the <x id="0" equiv-text="${this.postType}"/> you want to update from the list, and update them below</source>
-        <target>Listeden güncellemek istediğiniz tüm <x id="0" equiv-text="${this.postType}"/> 'i seçin ve aşağıda güncelleyin</target>
-      </trans-unit>
-      <trans-unit id="sac83d7f9358b43db">
-        <source><x id="0" equiv-text="${this.postTypeLabel ? this.postTypeLabel : this.postType}"/> List</source>
-        <target><x id="0" equiv-text="${this.postTypeLabel ? this.postTypeLabel : this.postType}"/> Listesi</target>
-      </trans-unit>
-      <trans-unit id="s41cb4006238ebd3b">
-        <source>Bulk Edit</source>
-        <target>Toplu Düzenleme</target>
-      </trans-unit>
-      <trans-unit id="s36cb242ac90353bc">
-        <source>Fields</source>
-        <target>Alanlar</target>
-      </trans-unit>
-      <trans-unit id="s9d51bfd93b5dbeca">
-        <source>Show Archived</source>
-        <target>Arşivlenmiş Göster</target>
-      </trans-unit>
-      <trans-unit id="sb59d68ed12d46377">
-        <source>Loading</source>
-        <target>Yükleniyor</target>
-      </trans-unit>
-<trans-unit id="se32ddb0a9cd4181d">
-  <source>Showing <x id="0" equiv-text="${this.total}"/> of <x id="1" equiv-text="${this.total}"/></source>
-</trans-unit>
     </body>
   </file>
 </xliff>
