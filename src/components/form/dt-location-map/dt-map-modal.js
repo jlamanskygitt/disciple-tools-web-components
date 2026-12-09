@@ -139,14 +139,15 @@ export class DtMapModal extends DtBase {
     }
   }
 
-  onClose(e) {
-    if (e?.detail?.action === 'button' && this.marker && this.canEdit) {
+  onSave() {
+    if (this.marker && this.canEdit) {
       this.dispatchEvent(new CustomEvent('submit', {
         detail: {
           location: this.marker.getLngLat(),
         }
       }));
     }
+    this.shadowRoot.querySelector('dt-modal').dispatchEvent(new Event('close'));
   }
 
   render() {
@@ -156,14 +157,21 @@ export class DtMapModal extends DtBase {
         ?isopen=${this.isOpen}
         hideButton
         closeButton
-        @close=${this.onClose}
         tabindex="-1"
       >
         <div slot="content">
           <div class="map" id="map"></div>
         </div>
 
-        ${this.canEdit ? html`<div slot="close-button">${msg('Save')}</div>` : null}
+        ${this.canEdit
+          ? html`<button
+              slot="submit-button"
+              type="button"
+              @click=${this.onSave}
+            >
+              ${msg('Save')}
+            </button>`
+          : null}
       </dt-modal>
 
       <link href='https://api.mapbox.com/mapbox-gl-js/v2.11.0/mapbox-gl.css' rel='stylesheet' />
