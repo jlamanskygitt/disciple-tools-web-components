@@ -1,7 +1,34 @@
 import { setCustomElementsManifest } from '@storybook/web-components';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import customElements from '../custom-elements.json';
-setCustomElementsManifest(customElements);
+
+/**
+ * Storybook lists every class member from the manifest in the docs tables,
+ * including ones marked `@private` / `@protected` in JSDoc. Remove those so
+ * only the public API is documented.
+ */
+function withoutNonPublicMembers(manifest) {
+  return {
+    ...manifest,
+    modules: manifest.modules?.map(module => ({
+      ...module,
+      declarations: module.declarations?.map(declaration =>
+        declaration.members
+          ? {
+              ...declaration,
+              members: declaration.members.filter(
+                member =>
+                  member.privacy !== 'private' &&
+                  member.privacy !== 'protected',
+              ),
+            }
+          : declaration,
+      ),
+    })),
+  };
+}
+
+setCustomElementsManifest(withoutNonPublicMembers(customElements));
 
 import '../src/styles/components.css';
 
